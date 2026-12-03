@@ -1,0 +1,82 @@
+vaga,companhia,chegada_relogio,saida_relogio,chegada_video,saida_video,permanencia_min,permanencia_completa,votos
+V2,gol,antes do início,09:51,,01:25:10,85.1667,False,azul:3 gol:505 latam:1
+V4,latam,antes do início,08:49,,00:23:10,23.1667,False,latam:138
+V5,latam,antes do início,09:07,,00:41:20,41.3333,False,latam:247
+V6,latam,antes do início,09:22,,00:55:30,55.5,False,latam:332
+V7,latam,antes do início,09:21,,00:55:00,55.0,False,gol:10 latam:318
+V8,latam,antes do início,08:36,,00:10:20,10.3333,False,gol:4 latam:57
+V3,gol,08:35,10:03,00:09:10,01:36:40,87.5,True,gol:524
+V8,latam,08:57,10:03,00:31:20,01:36:50,65.5,True,gol:56 latam:337
+V1,gol,09:07,10:19,00:41:20,01:52:30,71.1667,True,gol:383
+V4,latam,09:13,10:12,00:47:10,01:45:30,58.3333,True,latam:350
+V5,latam,09:21,10:30,00:55:00,02:03:50,68.8333,True,latam:403
+V7,gol,09:21,09:30,00:55:00,01:04:10,9.1667,True,gol:55
+V6,gol,09:22,11:26,00:55:30,03:00:20,124.8333,True,gol:749
+V7,azul,09:43,09:49,01:17:10,01:23:00,5.8333,True,azul:31
+V7,azul,09:51,10:24,01:25:00,01:58:00,33.0,True,azul:188 gol:2 latam:2
+V8,gol,10:03,11:01,01:36:50,02:34:50,58.0,True,gol:344 outra:4
+V3,gol,10:09,11:18,01:42:50,02:52:00,69.1667,True,gol:414
+V2,gol,10:31,11:33,02:05:20,03:06:50,61.5,True,gol:368
+V4,latam,10:37,11:49,02:11:10,03:23:10,72.0,True,gol:2 latam:427
+V5,latam,10:52,13:47,02:25:50,05:20:50,175.0,True,azul:30 gol:3 latam:1012
+V1,gol,10:54,11:42,02:27:50,03:15:30,47.6667,True,gol:254
+V8,latam,11:01,11:20,02:34:50,02:54:10,19.3333,True,gol:7 latam:109
+V7,latam,11:12,14:08,02:46:20,05:41:50,175.5,True,gol:161 latam:888 outra:1
+V3,gol,11:26,12:31,02:59:40,04:05:10,65.5,True,gol:391
+V6,latam,11:26,12:07,03:00:20,03:40:30,40.1667,True,latam:241
+V8,latam,11:32,13:24,03:05:30,04:58:20,112.8333,True,gol:65 latam:612
+V4,latam,11:53,12:49,03:26:40,04:23:20,56.6667,True,latam:340
+V2,gol,11:59,13:02,03:32:40,04:35:50,63.1667,True,azul:7 gol:371
+V6,latam,12:09,13:11,03:43:00,04:44:40,61.6667,True,azul:1 latam:368
+V3,gol,12:49,14:12,04:22:40,05:46:00,83.3333,True,gol:500
+V4,azul,13:05,14:05,04:39:20,05:39:20,60.0,True,azul:356 gol:1 latam:1
+V8,gol,13:24,13:34,04:58:20,05:07:50,9.5,True,gol:55
+V1,gol,13:26,14:16,04:59:40,05:50:20,50.6667,True,gol:273
+V6,latam,13:27,14:10,05:01:20,05:44:20,43.0,True,gol:2 latam:251
+V8,latam,13:40,14:07,05:13:40,05:41:00,27.3333,True,gol:1 latam:163
+V5,gol,13:47,14:27,05:20:50,06:00:40,39.8333,True,gol:236 latam:2
+V8,gol,14:07,14:56,05:41:00,06:30:00,49.0,True,gol:255 latam:22 outra:2
+V2,gol,14:11,15:17,05:44:50,06:50:50,66.0,True,azul:3 gol:393
+V6,latam,14:16,14:48,05:50:20,06:22:10,31.8333,True,latam:190
+V7,gol,14:26,15:17,06:00:00,06:51:00,51.0,True,gol:294 latam:1 outra:2
+V1,gol,14:37,15:55,06:10:30,07:29:10,78.6667,True,gol:418
+V4,latam,14:41,15:29,06:15:10,07:02:30,47.3333,True,latam:280
+V5,azul,14:44,15:22,06:18:10,06:56:00,37.8333,True,azul:219 gol:1 latam:3 outra:1
+V3,latam,14:47,15:48,06:21:20,07:21:50,60.5,True,gol:3 latam:355
+V6,gol,15:17,16:39,06:51:10,08:12:40,81.5,True,gol:483 outra:1
+V8,latam,15:17,16:07,06:51:20,07:40:30,49.1667,True,gol:6 latam:285
+V5,latam,15:22,18:23,06:56:00,09:57:20,181.3333,True,gol:62 latam:1024
+V2,gol,15:25,16:24,06:59:20,07:57:40,58.3333,True,gol:347
+V7,gol,15:29,17:12,07:03:10,08:45:30,102.3333,True,gol:597
+V4,gol,15:35,17:04,07:08:30,08:38:20,89.8333,True,gol:539
+V3,azul,16:07,17:05,07:41:00,08:38:40,57.6667,True,azul:343 gol:2 latam:1
+V8,latam,16:18,17:05,07:52:10,08:38:30,46.3333,True,latam:278
+V1,gol,16:22,17:44,07:55:50,09:18:10,82.3333,True,gol:444
+V2,latam,16:35,17:52,08:09:20,09:26:00,76.6667,True,azul:2 latam:453
+V6,gol,16:47,18:19,08:21:20,09:52:30,91.1667,True,gol:546
+V3,azul,17:08,17:16,08:41:40,08:50:20,8.6667,True,azul:49 gol:1
+V8,latam,17:08,18:32,08:41:40,10:05:30,83.8333,True,gol:6 latam:496
+V4,latam,17:09,19:05,08:42:40,10:38:30,115.8333,True,azul:171 gol:152 latam:355
+V7,gol,17:29,18:32,09:02:30,10:05:50,63.3333,True,gol:377 latam:2 outra:1
+V2,latam,17:58,18:06,09:32:10,09:40:10,8.0,True,azul:7 latam:41
+V2,gol,18:06,20:08,09:40:10,11:41:40,121.5,True,azul:28 gol:666 latam:25 outra:2
+V5,gol,18:23,18:32,09:57:20,10:06:00,8.6667,True,gol:51 outra:1
+V8,gol,18:32,18:39,10:05:30,10:12:50,7.3333,True,gol:24 latam:4
+V5,gol,18:35,18:46,10:08:40,10:19:40,11.0,True,gol:62
+V8,latam,18:41,19:20,10:14:50,10:54:20,39.5,True,gol:3 latam:224
+V7,gol,18:41,18:53,10:15:20,10:26:40,11.3333,True,gol:68
+V6,gol,18:51,19:10,10:24:40,10:44:20,19.6667,True,gol:117 latam:1
+V7,latam,18:53,19:01,10:26:40,10:35:10,8.5,True,gol:1 latam:49 outra:1
+V5,latam,18:53,18:57,10:27:00,10:31:20,4.3333,True,gol:6 latam:20
+V5,gol,19:04,19:29,10:38:10,11:03:20,25.1667,True,gol:127 latam:22
+V3,latam,19:12,depois do fim,10:46:00,,64.3333,False,gol:3 latam:376
+V6,gol,19:13,20:08,10:46:30,11:41:30,55.0,True,azul:3 gol:275 latam:35 outra:2
+V8,gol,19:20,depois do fim,10:54:20,,56.0,False,azul:1 gol:288 latam:17
+V7,gol,19:27,19:44,11:01:20,11:18:00,16.6667,True,gol:83 latam:7
+V5,latam,19:29,20:11,11:03:20,11:45:20,42.0,True,gol:50 latam:200 outra:2
+V1,azul,19:38,19:44,11:12:10,11:18:10,6.0,True,azul:31
+V7,gol,19:48,depois do fim,11:22:10,,28.1667,False,gol:125 latam:7 outra:2
+V6,latam,20:08,depois do fim,11:41:30,,8.8333,False,gol:14 latam:33
+V2,latam,20:08,depois do fim,11:41:40,,8.6667,False,azul:6 gol:1 latam:43 outra:2
+V4,latam,20:09,depois do fim,11:42:40,,7.6667,False,azul:1 gol:7 latam:31 outra:1
+V5,gol,20:11,depois do fim,11:45:20,,5.0,False,azul:1 gol:15 latam:5

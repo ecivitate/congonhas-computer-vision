@@ -1,0 +1,5 @@
+companhia,horas_aviao,horas_aviao_v1_v5,avioes,chegadas,saidas,permanencia_media_min,media_ao_mesmo_tempo,maximo_ao_mesmo_tempo
+gol,35.0861,21.1861,38,37,35,56.7892,2.9636,5
+latam,34.1028,18.5333,36,31,32,65.6049,2.8806,5
+azul,3.4833,2.8361,7,7,7,29.8571,0.2942,1
+outra,0.0,0.0,0,0,0,,0.0,0
