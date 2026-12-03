@@ -208,30 +208,36 @@ def limiar_otsu(img_cinza_uint8):
 # MORFOLOGIA (imagens binárias)
 # ============================================================
 
+def _dilatar_linha(b, raio, eixo):
+    """Dilatação por um segmento de 2·raio+1 pixels na horizontal (eixo 1) ou vertical (eixo 0)."""
+    saida = b.copy()
+    for d in range(1, raio + 1):
+        if eixo == 1:
+            saida[:, d:] |= b[:, :-d]
+            saida[:, :-d] |= b[:, d:]
+        else:
+            saida[d:, :] |= b[:-d, :]
+            saida[:-d, :] |= b[d:, :]
+    return saida
+
+
 def dilatar(binaria, tamanho=3):
-    """Dilatação com elemento estruturante quadrado tamanho x tamanho."""
+    """
+    Dilatação com elemento estruturante quadrado tamanho x tamanho.
+    O quadrado é separável: dilatar por uma linha horizontal e depois por uma
+    vertical dá o mesmo resultado, com 2·tamanho operações em vez de tamanho².
+    """
     b = np.asarray(binaria, dtype=bool)
     r = tamanho // 2
-    altura, largura = b.shape
-    expandida = np.pad(b, r, mode="constant", constant_values=False)
-    saida = np.zeros_like(b)
-    for i in range(tamanho):
-        for j in range(tamanho):
-            saida |= expandida[i:i + altura, j:j + largura]
-    return saida
+    return _dilatar_linha(_dilatar_linha(b, r, 1), r, 0)
 
 
 def erodir(binaria, tamanho=3):
-    """Erosão com elemento estruturante quadrado (fora da imagem conta como 1)."""
-    b = np.asarray(binaria, dtype=bool)
-    r = tamanho // 2
-    altura, largura = b.shape
-    expandida = np.pad(b, r, mode="constant", constant_values=True)
-    saida = np.ones_like(b)
-    for i in range(tamanho):
-        for j in range(tamanho):
-            saida &= expandida[i:i + altura, j:j + largura]
-    return saida
+    """
+    Erosão com elemento estruturante quadrado, pela dualidade com a dilatação:
+    erodir(b) = não dilatar(não b). Fora da imagem conta como 1.
+    """
+    return ~dilatar(~np.asarray(binaria, dtype=bool), tamanho)
 
 
 def abrir(binaria, tamanho=3):
