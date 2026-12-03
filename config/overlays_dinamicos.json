@@ -1,0 +1,13 @@
+[
+ {
+  "nome": "banner_maquete_azul",
+  "retangulo": [
+   0,
+   258,
+   360,
+   462
+  ],
+  "modelo": "config/overlay_banner_maquete_azul.png",
+  "ncc_minima": 0.6
+ }
+]

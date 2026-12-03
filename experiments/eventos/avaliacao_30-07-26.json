@@ -1,0 +1,209 @@
+{
+ "trecho": [
+  2160.0,
+  9360.0
+ ],
+ "amostras": {
+  "n": 5768,
+  "acuracia_bruta": 0.9680998613037448,
+  "acuracia_filtrada": 0.9748613037447988,
+  "precisao": 0.9945088468578401,
+  "revocacao": 0.9764376996805112,
+  "f1": 0.9853904282115868,
+  "companhia_por_amostra": 0.9536695366953669,
+  "companhia_por_ocupacao": 1.0
+ },
+ "chegada": {
+  "gabarito": 13,
+  "detectados": 13,
+  "certos": 12,
+  "precisao_revocacao_f1": [
+   0.9230769230769231,
+   0.9230769230769231,
+   0.9230769230769231
+  ],
+  "certos_vaga_vizinha": 12,
+  "precisao_revocacao_f1_vaga_vizinha": [
+   0.9230769230769231,
+   0.9230769230769231,
+   0.9230769230769231
+  ],
+  "certos_por_companhia": 12,
+  "precisao_revocacao_f1_por_companhia": [
+   0.9230769230769231,
+   0.9230769230769231,
+   0.9230769230769231
+  ],
+  "erro_medio_s": 11.666666666666666,
+  "atraso_medio_s": -11.666666666666666,
+  "companhia_certa": 1.0
+ },
+ "saida": {
+  "gabarito": 13,
+  "detectados": 13,
+  "certos": 12,
+  "precisao_revocacao_f1": [
+   0.9230769230769231,
+   0.9230769230769231,
+   0.9230769230769231
+  ],
+  "certos_vaga_vizinha": 12,
+  "precisao_revocacao_f1_vaga_vizinha": [
+   0.9230769230769231,
+   0.9230769230769231,
+   0.9230769230769231
+  ],
+  "certos_por_companhia": 12,
+  "precisao_revocacao_f1_por_companhia": [
+   0.9230769230769231,
+   0.9230769230769231,
+   0.9230769230769231
+  ],
+  "erro_medio_s": 17.5,
+  "atraso_medio_s": -17.5,
+  "companhia_certa": 1.0
+ },
+ "contagem": {
+  "chegada": {
+   "gabarito": {
+    "gol": 5,
+    "latam": 6,
+    "azul": 2,
+    "outra": 0
+   },
+   "detectado": {
+    "gol": 5,
+    "latam": 6,
+    "azul": 2,
+    "outra": 0
+   }
+  },
+  "saida": {
+   "gabarito": {
+    "gol": 6,
+    "latam": 6,
+    "azul": 1,
+    "outra": 0
+   },
+   "detectado": {
+    "gol": 7,
+    "latam": 5,
+    "azul": 1,
+    "outra": 0
+   }
+  }
+ },
+ "por_vaga": {
+  "V1": {
+   "acuracia": 0.9958391123439667,
+   "chegada": [
+    1,
+    1,
+    1
+   ],
+   "saida": [
+    1,
+    1,
+    1
+   ]
+  },
+  "V2": {
+   "acuracia": 0.9958391123439667,
+   "chegada": [
+    2,
+    2,
+    2
+   ],
+   "saida": [
+    1,
+    1,
+    2
+   ]
+  },
+  "V3": {
+   "acuracia": 0.9889042995839112,
+   "chegada": [
+    2,
+    2,
+    2
+   ],
+   "saida": [
+    2,
+    2,
+    2
+   ]
+  },
+  "V4": {
+   "acuracia": 0.9916782246879334,
+   "chegada": [
+    2,
+    2,
+    2
+   ],
+   "saida": [
+    2,
+    2,
+    2
+   ]
+  },
+  "V5": {
+   "acuracia": 0.9930651872399445,
+   "chegada": [
+    1,
+    1,
+    1
+   ],
+   "saida": [
+    2,
+    2,
+    2
+   ]
+  },
+  "V6": {
+   "acuracia": 0.9916782246879334,
+   "chegada": [
+    2,
+    2,
+    2
+   ],
+   "saida": [
+    2,
+    2,
+    2
+   ]
+  },
+  "V7": {
+   "acuracia": 0.9972260748959778,
+   "chegada": [
+    1,
+    1,
+    1
+   ],
+   "saida": [
+    1,
+    1,
+    1
+   ]
+  },
+  "V8": {
+   "acuracia": 0.8446601941747572,
+   "chegada": [
+    1,
+    2,
+    2
+   ],
+   "saida": [
+    1,
+    2,
+    1
+   ]
+  }
+ },
+ "parametros": {
+  "janela_mediana": 50.0,
+  "confirmar_chegada": 180.0,
+  "confirmar_saida": 120.0
+ },
+ "passo": 10.0,
+ "expansao": 0.0
+}

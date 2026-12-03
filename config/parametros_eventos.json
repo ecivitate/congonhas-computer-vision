@@ -1,0 +1,7 @@
+{
+ "expansao": 0.0,
+ "modelo_cia": "recortes",
+ "janela_mediana": 50.0,
+ "confirmar_chegada": 180.0,
+ "confirmar_saida": 120.0
+}

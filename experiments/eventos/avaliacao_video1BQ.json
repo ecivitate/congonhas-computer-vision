@@ -1,0 +1,209 @@
+{
+ "trecho": [
+  5640.0,
+  12840.0
+ ],
+ "amostras": {
+  "n": 5768,
+  "acuracia_bruta": 0.863061797752809,
+  "acuracia_filtrada": 0.8743065187239945,
+  "precisao": 0.8906501263496439,
+  "revocacao": 0.9396509936984974,
+  "f1": 0.9144946338011559,
+  "companhia_por_amostra": 0.8974158183241974,
+  "companhia_por_ocupacao": 0.9012122775341759
+ },
+ "chegada": {
+  "gabarito": 12,
+  "detectados": 13,
+  "certos": 8,
+  "precisao_revocacao_f1": [
+   0.6153846153846154,
+   0.6666666666666666,
+   0.64
+  ],
+  "certos_vaga_vizinha": 9,
+  "precisao_revocacao_f1_vaga_vizinha": [
+   0.6923076923076923,
+   0.75,
+   0.7199999999999999
+  ],
+  "certos_por_companhia": 9,
+  "precisao_revocacao_f1_por_companhia": [
+   0.6923076923076923,
+   0.75,
+   0.7199999999999999
+  ],
+  "erro_medio_s": 26.25,
+  "atraso_medio_s": -26.25,
+  "companhia_certa": 1.0
+ },
+ "saida": {
+  "gabarito": 12,
+  "detectados": 13,
+  "certos": 9,
+  "precisao_revocacao_f1": [
+   0.6923076923076923,
+   0.75,
+   0.7199999999999999
+  ],
+  "certos_vaga_vizinha": 10,
+  "precisao_revocacao_f1_vaga_vizinha": [
+   0.7692307692307693,
+   0.8333333333333334,
+   0.8
+  ],
+  "certos_por_companhia": 10,
+  "precisao_revocacao_f1_por_companhia": [
+   0.7692307692307693,
+   0.8333333333333334,
+   0.8
+  ],
+  "erro_medio_s": 10.0,
+  "atraso_medio_s": -7.777777777777778,
+  "companhia_certa": 1.0
+ },
+ "contagem": {
+  "chegada": {
+   "gabarito": {
+    "gol": 5,
+    "latam": 6,
+    "azul": 1,
+    "outra": 0
+   },
+   "detectado": {
+    "gol": 6,
+    "latam": 7,
+    "azul": 0,
+    "outra": 0
+   }
+  },
+  "saida": {
+   "gabarito": {
+    "gol": 7,
+    "latam": 4,
+    "azul": 1,
+    "outra": 0
+   },
+   "detectado": {
+    "gol": 7,
+    "latam": 5,
+    "azul": 1,
+    "outra": 0
+   }
+  }
+ },
+ "por_vaga": {
+  "V1": {
+   "acuracia": 0.9902912621359223,
+   "chegada": [
+    1,
+    1,
+    1
+   ],
+   "saida": [
+    2,
+    2,
+    2
+   ]
+  },
+  "V2": {
+   "acuracia": 0.9902912621359223,
+   "chegada": [
+    2,
+    2,
+    2
+   ],
+   "saida": [
+    1,
+    1,
+    1
+   ]
+  },
+  "V3": {
+   "acuracia": 0.9944521497919556,
+   "chegada": [
+    2,
+    2,
+    2
+   ],
+   "saida": [
+    2,
+    2,
+    2
+   ]
+  },
+  "V4": {
+   "acuracia": 0.9875173370319001,
+   "chegada": [
+    2,
+    2,
+    2
+   ],
+   "saida": [
+    2,
+    2,
+    2
+   ]
+  },
+  "V5": {
+   "acuracia": 0.9764216366158114,
+   "chegada": [
+    1,
+    2,
+    1
+   ],
+   "saida": [
+    1,
+    2,
+    1
+   ]
+  },
+  "V6": {
+   "acuracia": 0.8502080443828016,
+   "chegada": [
+    0,
+    1,
+    1
+   ],
+   "saida": [
+    1,
+    1,
+    1
+   ]
+  },
+  "V7": {
+   "acuracia": 0.7073509015256588,
+   "chegada": [
+    0,
+    1,
+    1
+   ],
+   "saida": [
+    0,
+    1,
+    1
+   ]
+  },
+  "V8": {
+   "acuracia": 0.49791955617198336,
+   "chegada": [
+    0,
+    1,
+    3
+   ],
+   "saida": [
+    0,
+    1,
+    3
+   ]
+  }
+ },
+ "parametros": {
+  "janela_mediana": 50.0,
+  "confirmar_chegada": 180.0,
+  "confirmar_saida": 120.0
+ },
+ "passo": 10.0,
+ "expansao": 0.0
+}
