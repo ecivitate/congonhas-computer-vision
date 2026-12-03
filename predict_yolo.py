@@ -3,7 +3,7 @@ from ultralytics import YOLO
 
 
 model = YOLO(
-    "runs/detect/experiments/"
+    "experiments/"
     "yolo_001_baseline3/"
     "weights/best.pt"
 )

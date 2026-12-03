@@ -1,0 +1,19 @@
+# Dados, vídeos e recortes (ficam no Google Drive; ver README)
+data/
+*.mp4
+
+# Saídas de treino da Ultralytics e pesos grandes do YOLO
+runs/
+experiments/*/weights/
+yolo26*.pt
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Arquivos de sistema
+Thumbs.db
+desktop.ini
+.DS_Store

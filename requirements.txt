@@ -1,0 +1,16 @@
+# O best.pt do YOLO foi salvo com a Ultralytics 8.4.14
+ultralytics>=8.4.14,<8.5
+torch
+torchvision
+numpy
+opencv-python
+pandas
+pillow
+scikit-learn
+matplotlib
+grad-cam        # pacote do pytorch_grad_cam (gradcam.py)
+#   o grad-cam instala o opencv-python-headless, que tira as janelas do cv2.
+#   Depois do install, rode:
+#   pip uninstall -y opencv-python-headless
+#   pip install --force-reinstall --no-deps opencv-python
+pytesseract     # OCR do relógio; precisa do Tesseract instalado no Windows
