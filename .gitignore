@@ -17,3 +17,6 @@ venv/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Vídeos e quadros gerados pelo app.py (grandes; dá para gerar de novo)
+experiments/app/
