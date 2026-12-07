@@ -3,21 +3,23 @@
 Trabalho final de Visão Computacional (UFG, prof. Gustavo Teodoro Laureano).
 
 A câmera 2 da live do Aeroporto de Congonhas (canal Golf Oscar Romeo Aviação) mostra
-o píer com 8 vagas de avião. A partir dos vídeos gravados da live, o projeto:
+o píer com vagas de avião. A partir dos vídeos gravados da live, o projeto:
 
 1. reconhece a companhia aérea pela cauda (GOL, LATAM, AZUL ou outra);
 2. diz se cada vaga está ocupada e por qual companhia, a cada 10 s;
 3. transforma isso em eventos de **chegada** e **saída**, com horário e companhia;
 4. conta chegadas e saídas por companhia no período gravado;
-5. compara tudo com anotações feitas à mão;
-6. mostra o resultado num vídeo acelerado, com a vista de cima das vagas;
-7. descreve qualquer vídeo novo da mesma câmera: horas ocupadas por vaga e por companhia.
+5. compara tudo com anotações feitas à mão (teste supervisionado);
+6. compara a pipeline clássica com o YOLO26s nos mesmos eventos;
+7. mostra o resultado num vídeo acelerado, com a vista de cima sintética das vagas;
+8. descreve qualquer vídeo novo da mesma câmera: horas ocupadas por vaga e por companhia.
 
 A disciplina pede técnicas clássicas implementadas passo a passo. Por isso há dois
 caminhos lado a lado:
 
 - **Base (deep learning, complementar):** uma CNN pequena treinada do zero e um
-  YOLO26s com ajuste fino, que classificam as caudas a partir das caixas anotadas.
+  YOLO26s com ajuste fino, que classificam as caudas a partir das caixas anotadas. O
+  YOLO também entra no lugar do detector clássico, para comparar os eventos (seção 14).
 - **Parte clássica (principal):** cor HSV, retroprojeção de histograma, morfologia,
   componentes conexos, correlação de fase, k vizinhos mais próximos e filtros no
   tempo, todos implementados com NumPy e conferidos contra o OpenCV.
@@ -37,11 +39,12 @@ caminhos lado a lado:
 11. [Vista de cima sintética](#11-vista-de-cima-sintética)
 12. [Vídeo da apresentação (`app.py`)](#12-vídeo-da-apresentação-apppy)
 13. [Relatório de um vídeo novo (`descrever_video.py`)](#13-relatório-de-um-vídeo-novo-descrever_videopy)
-14. [Resultados](#14-resultados)
-15. [Limitações](#15-limitações)
-16. [Testes](#16-testes)
-17. [Rodar tudo do zero](#17-rodar-tudo-do-zero)
-18. [Equipe e uso de IA](#18-equipe-e-uso-de-ia)
+14. [Clássico × YOLO nos eventos (`comparar_yolo_eventos.py`)](#14-clássico--yolo-nos-eventos-comparar_yolo_eventospy)
+15. [Resultados](#15-resultados)
+16. [Limitações](#16-limitações)
+17. [Testes](#17-testes)
+18. [Rodar tudo do zero](#18-rodar-tudo-do-zero)
+19. [Equipe](#19-equipe)
 
 ---
 
@@ -59,8 +62,11 @@ flowchart TD
     F --> E[Chegadas e saídas<br/>por companhia]
     G[Anotação manual<br/>das ocupações] --> C[Comparação]
     E --> C
-    E --> APP[Vídeo com vista de cima]
+    E --> APP[Vídeo com vista de cima sintética]
+    S[Vagas desenhadas<br/>no print de satélite] --> APP
     E --> REL[Relatório de horas<br/>por vaga e companhia]
+    Y[YOLO26s no lugar do<br/>detector e do k-NN] -.->|mesmas âncoras,<br/>filtros e gabarito| CY[Clássico × YOLO]
+    C --> CY
 ```
 
 Todos os comandos são rodados **na raiz do repositório**, no formato
@@ -157,9 +163,12 @@ da live (lidas pelo OCR) são:
 ├── classificacao/      companhia por histograma HSV + k-NN
 ├── app.py              vídeo da apresentação
 ├── descrever_video.py  relatório de ocupação de um vídeo novo (horas por vaga e companhia)
+├── comparar_yolo_eventos.py  clássico × YOLO26s nos eventos, com os mesmos filtros e gabarito
+├── demo_passo_a_passo.py     as etapas do detector clássico (e o YOLO) num quadro, em figuras
 ├── tests/              testes (comparação com o OpenCV e dados sintéticos)
 │
-├── config/             configuração e modelos pequenos (regiões, âncoras, parâmetros, k-NN)
+├── config/             configuração e modelos pequenos (regiões, âncoras, parâmetros, k-NN,
+│                       print de satélite e vagas da vista de cima)
 ├── anotacoes/          gabarito manual de ocupação das vagas
 └── experiments/        saídas: métricas, figuras, previsões
 ```
@@ -190,6 +199,9 @@ Resultados no teste (video1BQ):
 |---|---|
 | CNN (cnn_001 / 002 / 003) | acurácia 94,7% / 96,6% / 97,3% |
 | YOLO26s | precisão 0,989, revocação 0,938, mAP50 0,99, mAP50-95 0,85 |
+
+O YOLO26s também é usado na seção 14, no lugar do detector clássico, para comparar os
+eventos de chegada e saída com o mesmo gabarito.
 
 ---
 
@@ -335,6 +347,24 @@ Como `avaliar` mede:
   caixas anotadas. A vaga das caixas anotadas também é decidida pelas âncoras, então essa
   medida não confere a identidade da vaga; quem confere é o gabarito dos eventos (seção 10).
 
+### 7.5 Passo a passo num quadro: `demo_passo_a_passo.py`
+
+Refaz as contas do detector etapa por etapa num quadro e salva uma figura de cada etapa:
+o quadro com as vagas alinhadas, a retroprojeção P(cauda | H, S), o limiar, a abertura e o
+fechamento (em vermelho o que a abertura tirou, em azul o que o fechamento juntou), os
+componentes conexos (em cinza os descartados por área ou altura) e as caudas aceitas,
+com a vaga e a companhia. Com `--yolo`, roda o YOLO26s no mesmo quadro e põe os dois lado
+a lado. Confere no fim que o passo a passo acha as mesmas caudas que o detector.
+
+```powershell
+python demo_passo_a_passo.py --video video1BQ --tempo 02:00:00            # 10:26 no relógio da live
+python demo_passo_a_passo.py --video video1BQ --tempo 02:00:00 --yolo     # precisa do ultralytics
+python demo_passo_a_passo.py --video video1BQ --tempo 02:00:00 --mostrar  # uma janela por etapa
+```
+
+**Saída:** `experiments/demo/<video>_<hhmmss>/`: um PNG por etapa, `painel.png` com as seis
+etapas, o quadro inteiro com as caudas de cada método e `classico_vs_yolo.png`.
+
 ---
 
 ## 8. Companhia pela cor: HSV + k-NN
@@ -430,7 +460,7 @@ python -m vagas.eventos --resumo
 | `ocupacao_<video>.csv` | uma linha por amostra: tempo do vídeo, hora do relógio e, para cada vaga, `V*_visto` (antes dos filtros) e `V*_filtrado` (depois) |
 | `eventos_<video>.csv` | uma linha por avião estacionado: vaga, companhia, chegada e saída (relógio e vídeo) e os votos da companhia. "antes do início" e "depois do fim" marcam ocupações cortadas pelo começo ou fim do vídeo |
 | `linha_do_tempo_<video>.png` | figura das ocupações de cada vaga ao longo do vídeo; os tracinhos são as amostras em que a cauda foi vista |
-| `comparacao_<video>.png` | só onde há gabarito: para cada vaga, a linha do sistema e a da anotação |
+| `comparacao_<video>.png` | só onde há gabarito: para cada vaga, a linha do sistema clássico e a da anotação ("Clássico x gabarito"; a do YOLO está na seção 14) |
 | `avaliacao_<video>.json` | os números da comparação (seção 10) |
 | `resumo_por_video.csv`, `.png` | chegadas e saídas por companhia em cada vídeo, com todas as vagas e só com V1–V5 |
 | `ajuste_recorte.json` | resultado do `--ajustar-recorte` |
@@ -515,6 +545,17 @@ Todos os pares certos ficaram com até 90 s de diferença, então qualquer toler
 
 ## 11. Vista de cima sintética
 
+A vista de cima é o print de satélite do píer (Google Earth) com as 8 vagas desenhadas à
+mão. Cada vaga é pintada com o estado que a câmera detecta, e a ligação entre as duas
+vistas é só o número da vaga (V1 a V8).
+
+A primeira ideia era uma homografia câmera → satélite, mas ela ficou de fora: a câmera é
+muito inclinada, e quase não há pontos do chão visíveis nela que dê para achar também no
+print. A homografia também só valeria para o chão, e as caudas ficam uns 10 m acima dele.
+
+O print e as vagas já estão em `config/satelite.png` e `config/vista_cima.json`; só é
+preciso rodar a ferramenta abaixo para redesenhar.
+
 ### `geometria/marcar_vista.py`
 
 ```powershell
@@ -542,7 +583,8 @@ Gera um vídeo acelerado (um quadro a cada 10 s do original; a 10 quadros/s fica
 mais rápido) com:
 
 - a câmera com as vagas pintadas pela companhia e as caudas detectadas;
-- a vista de cima (ou a esquemática);
+- a vista de cima sintética, com as vagas pintadas no satélite e a silhueta de um avião em
+  cada vaga ocupada (sem `config/vista_cima.json`, uma vista esquemática);
 - o relógio e os contadores de chegadas, saídas e vagas ocupadas por companhia.
 
 Usa as observações salvas pelo `vagas/eventos.py` (rode ele antes no mesmo trecho).
@@ -616,7 +658,41 @@ overlay novo sobre uma vaga pode virar ocupação falsa.
 
 ---
 
-## 14. Resultados
+## 14. Clássico × YOLO nos eventos (`comparar_yolo_eventos.py`)
+
+Compara a pipeline clássica com o YOLO26s do jeito mais justo possível. Tudo fica igual: as
+amostras a cada 10 s, o alinhamento, as âncoras das vagas, o teste do banner, a mediana, a
+histerese, o voto da companhia e o gabarito. Só muda o que acha as caudas e a companhia em
+cada quadro:
+
+- **Clássico:** retroprojeção HSV, morfologia, componentes conexos e HSV + k-NN;
+- **YOLO26s:** as caixas e as classes do `best.pt` (`tail_gol`, `tail_latam`, `tail_azul`,
+  `tail_other`); a vaga de cada caixa sai das mesmas âncoras.
+
+```powershell
+python comparar_yolo_eventos.py --video video1BQ --reusar   # usa as observações do YOLO já salvas (segundos)
+python comparar_yolo_eventos.py --video video1BQ            # roda o YOLO de novo (uns 5 min em CPU)
+```
+
+Sem `--reusar`, o YOLO roda no trecho do gabarito com 5 min a mais antes e depois (a
+histerese precisa desse contexto). Precisa do `ultralytics` e dos pesos em
+`experiments/yolo_001_baseline3/weights/best.pt`, que ficam fora do git e vêm do Drive.
+Outras opções: `--weights`, `--conf` (padrão 0,25), `--imgsz` (960), `--inicio`, `--fim` e
+`--passo`.
+
+**Saídas** em `experiments/eventos/`:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `observacoes_yolo_<video>.json` | o que o YOLO viu em cada amostra, no mesmo formato das observações clássicas |
+| `comparacao_yolo_<video>.png` | "YOLO26s x gabarito", vaga a vaga; a do clássico é `comparacao_<video>.png` |
+| `comparacao_classico_vs_yolo_<video>.json` | os números das duas avaliações: no geral, em V1–V5, em V6–V8 e por vaga |
+
+O resultado está na seção 15.
+
+---
+
+## 15. Resultados
 
 ### Detecção de caudas e ocupação por quadro (`vagas/ocupacao.py avaliar`)
 
@@ -656,7 +732,28 @@ No teste, por vaga (acurácia amostra a amostra):
 | 0,990 | 0,990 | 0,994 | 0,988 | 0,976 | 0,850 | 0,707 | 0,498 |
 
 Nas vagas **V1 a V5**, o teste acerta 8 de 9 chegadas e 8 de 9 saídas, sem nenhum evento a
-mais. Os erros ficam nas vagas do fundo (seção 15).
+mais. Os erros ficam nas vagas do fundo (seção 16).
+
+### Clássico × YOLO26s nos eventos (`comparar_yolo_eventos.py`)
+
+Mesmo trecho de teste (video1BQ, 10:00–12:00), mesmos filtros e mesmo gabarito; só muda
+o detector.
+
+| | Clássico | YOLO26s |
+|---|---|---|
+| V1–V5: chegadas certas / gabarito / sistema | 8 / 9 / 8 (F1 0,94) | 8 / 9 / 8 (F1 0,94) |
+| V1–V5: saídas certas / gabarito / sistema | 8 / 9 / 8 (F1 0,94) | 8 / 9 / 8 (F1 0,94) |
+| V1–V5: acurácia amostra a amostra | 0,988 | 0,988 |
+| V6–V8: acurácia amostra a amostra | 0,685 | 0,703 |
+| Todas as vagas: chegadas (F1) | 0,64 | 0,64 |
+| Todas as vagas: saídas (F1) | 0,72 | 0,64 |
+| Erro médio de horário (chegada / saída) | 26 s / 10 s | 24 s / 11 s |
+| Companhia certa nas amostras com a vaga ocupada | 90,1% | 89,5% |
+| Tempo por amostra | 0,24 s | 0,40 s |
+
+Nas vagas da frente os dois empatam. No fundo os dois erram, porque as caudas de V6 a V8 se
+escondem umas atrás das outras: o limite é a posição da câmera, não o detector. Os tempos
+foram medidos em computadores diferentes e só dão a ordem de grandeza.
 
 ### Chegadas por companhia nos vídeos inteiros
 
@@ -686,7 +783,9 @@ Em média, ficam de 5,4 a 6,1 aviões parados ao mesmo tempo. A V8 aparece ocupa
 
 ### Figuras
 
-- `experiments/eventos/comparacao_video1BQ.png` e `comparacao_30-07-26.png`: sistema × gabarito.
+- `experiments/eventos/comparacao_video1BQ.png` e `comparacao_30-07-26.png`: clássico × gabarito.
+- `experiments/eventos/comparacao_yolo_video1BQ.png`: YOLO26s × gabarito, no mesmo trecho.
+- `experiments/demo/video1BQ_020000/painel.png`: as etapas do detector clássico num quadro.
 - `experiments/eventos/linha_do_tempo_<video>.png`: ocupação ao longo de cada vídeo.
 - `experiments/eventos/resumo_por_video.png`: chegadas por companhia.
 - `experiments/relatorios/<video>/relatorio.png`: horas por vaga e por companhia.
@@ -695,7 +794,7 @@ Em média, ficam de 5,4 a 6,1 aviões parados ao mesmo tempo. A V8 aparece ocupa
 
 ---
 
-## 15. Limitações
+## 16. Limitações
 
 - **Vagas do fundo (V6–V8).** As caudas ficam pequenas e se sobrepõem, e a posição da
   cauda não basta para saber a vaga quando o avião não parou bem encaixado. No teste, até
@@ -712,7 +811,7 @@ Em média, ficam de 5,4 a 6,1 aviões parados ao mesmo tempo. A V8 aparece ocupa
 
 ---
 
-## 16. Testes
+## 17. Testes
 
 ```powershell
 python -m tests.test_filtros       # filtros e morfologia contra o OpenCV
@@ -725,7 +824,7 @@ python -m tests.test_relatorio     # horas do relatório e hora do relógio por 
 
 `test_registro` usa os vídeos de `data/`; os outros rodam sem dados.
 
-## 17. Rodar tudo do zero
+## 18. Rodar tudo do zero
 
 Com os dados do Drive no lugar e o ambiente ativado:
 
@@ -751,24 +850,24 @@ python -m vagas.eventos --video 15-08
 python -m vagas.eventos --video video1BQ
 python -m vagas.eventos --resumo
 
-# 5. vista de cima e vídeo
+# 5. vista de cima (o print e as vagas já estão em config/; só se quiser redesenhar) e vídeo
 python -m geometria.marcar_vista --satelite "caminho\do\print.png"
 python app.py --video video1BQ --inicio 01:34:00 --fim 03:34:00
 
 # 6. relatório de horas por vaga e por companhia (usa as observações do passo 4)
 python descrever_video.py --todos
+
+# 7. clássico x YOLO26s nos eventos (precisa do ultralytics e do best.pt) e passo a passo num quadro
+python comparar_yolo_eventos.py --video video1BQ
+python demo_passo_a_passo.py --video video1BQ --tempo 02:00:00 --yolo
 ```
 
-## 18. Equipe e uso de IA
+## 19. Equipe
 
 Equipe: Eduardo e Matheus Felipe.
 
 | Parte | Responsável |
 |---|---|
 | Dataset, anotações das caudas, OCR do relógio, CNN e YOLO (seção 5) | Eduardo |
-| Vagas, ocupação, gabarito, eventos e relatório de vídeo novo (seções 7, 9, 10 e 13) | Matheus Felipe |
-| Classificação por cor, vista de cima sintética e vídeo (seções 8, 11 e 12) | a definir |
-
-**Uso de IA.** O código das pastas `cv/`, `geometria/`, `vagas/`, `classificacao/` e
-`tests/`, o `app.py`, o `descrever_video.py` e este README foram escritos com a ajuda do assistente Claude
-(Anthropic), a partir das decisões, das anotações e das verificações da equipe.
+| Vista de cima sintética e comparação clássico × YOLO (seções 11 e 14) | Eduardo |
+| Vagas, ocupação, companhia pela cor, eventos, gabarito, vídeo da apresentação e relatório de vídeo novo (seções 7 a 10, 12 e 13) | Matheus Felipe |

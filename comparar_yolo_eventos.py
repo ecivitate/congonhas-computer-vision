@@ -232,10 +232,19 @@ def main():
         caminho_obs_yolo.write_text(json.dumps(obs_yolo, ensure_ascii=False), encoding="utf-8")
         print(f"Observações YOLO salvas em {caminho_obs_yolo.relative_to(RAIZ)}")
 
+    obs_cl = eventos.carregar_observacoes(video.name)
+
+    # Hora do relógio no início do vídeo: é o mesmo vídeo das observações clássicas,
+    # então vale a mesma hora. Sem ela, a figura sai no tempo do vídeo (01:34 em vez de 10:00).
+    if obs_yolo.get("hora0") is None:
+        obs_yolo["hora0"] = obs_cl.get("hora0")
+        if obs_yolo["hora0"] is None:
+            obs_yolo["hora0"] = eventos.hora_inicial_do_video(video.name)
+        if obs_yolo["hora0"] is not None:
+            caminho_obs_yolo.write_text(json.dumps(obs_yolo, ensure_ascii=False), encoding="utf-8")
+
     p = eventos.carregar_parametros()
     ocup_yolo, est_yolo = eventos.extrair_eventos(obs_yolo, p)
-
-    obs_cl = eventos.carregar_observacoes(video.name)
     ocup_cl, est_cl = eventos.extrair_eventos(obs_cl, p)
 
     res_cl = resumir_avaliacao(obs_cl, ocup_cl, est_cl, gab)
@@ -244,7 +253,7 @@ def main():
     imprimir_comparacao(curto, res_cl, res_yo)
 
     fig_path = PASTA_SAIDA / f"comparacao_yolo_{curto}.png"
-    eventos.figura(obs_yolo, ocup_yolo, fig_path, gab=gab)
+    eventos.figura(obs_yolo, ocup_yolo, fig_path, gab=gab, titulo="YOLO26s x gabarito")
     json_path = PASTA_SAIDA / f"comparacao_classico_vs_yolo_{curto}.json"
     json_path.write_text(json.dumps({"classico": res_cl, "yolo": res_yo}, ensure_ascii=False, indent=2),
                          encoding="utf-8")

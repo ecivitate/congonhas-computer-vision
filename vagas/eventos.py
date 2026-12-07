@@ -909,7 +909,7 @@ def salvar_tabelas(obs, ocupacoes, estados):
     return PASTA_SAIDA / f"eventos_{curto}.csv"
 
 
-def figura(obs, ocupacoes, caminho, gab=None):
+def figura(obs, ocupacoes, caminho, gab=None, titulo=None):
     """
     Linha do tempo: uma faixa por vaga com as ocupações detectadas e, embaixo de
     cada uma, as amostras em que a cauda foi vista. Com o gabarito, mostra só o
@@ -994,7 +994,7 @@ def figura(obs, ocupacoes, caminho, gab=None):
                           label="amostra em que a cauda foi vista"))
     ax.legend(handles=legenda, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=len(legenda),
               frameon=False, fontsize=8.5, handlelength=1.2, columnspacing=1.4)
-    titulo = "Detecção x gabarito" if gab else "Ocupação das vagas"
+    titulo = titulo or ("Detecção x gabarito" if gab else "Ocupação das vagas")
     ax.set_title(f"{titulo}, {nome_curto(obs['video'])} "
                  f"({relogio(t_ini, hora0)[:5]} a {relogio(t_fim, hora0)[:5]})",
                  loc="left", fontsize=11, pad=26, color="#191919")
@@ -1190,7 +1190,8 @@ def main():
     curto = nome_curto(video.name)
     figuras = [figura(trecho, ocupacoes, PASTA_SAIDA / f"linha_do_tempo_{curto}.png")]
     if gab:
-        figuras.append(figura(obs, todas, PASTA_SAIDA / f"comparacao_{curto}.png", gab))
+        figuras.append(figura(obs, todas, PASTA_SAIDA / f"comparacao_{curto}.png", gab,
+                              titulo="Clássico x gabarito"))
     print(f"\nSalvo em {PASTA_SAIDA.relative_to(RAIZ)}: {tabela.name}, ocupacao_{curto}.csv, "
           + ", ".join(f.name for f in figuras))
 
