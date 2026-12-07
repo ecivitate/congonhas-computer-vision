@@ -3,8 +3,7 @@ Vista de cima sintética das vagas.
 
 Com config/vista_cima.json (feito com geometria/marcar_vista.py):
     o print de satélite com cada vaga pintada pela cor da companhia que a ocupa
-    e, por baixo, o chão visto pela câmera levado para a vista de cima pela
-    homografia (perspectiva inversa, geometria/homografia.py).
+    e uma silhueta de avião apontando para o píer.
 Sem ele:
     uma vista esquemática, com as vagas lado a lado.
 """
@@ -16,8 +15,6 @@ import cv2
 import numpy as np
 
 from cv.video import ler_imagem
-from geometria.homografia import transformar_imagem, transladar
-from vagas import regioes
 
 RAIZ = Path(__file__).resolve().parents[1]
 CAMINHO_VISTA = RAIZ / "config" / "vista_cima.json"
@@ -28,6 +25,17 @@ CORES_BGR = {"gol": (48, 114, 244), "latam": (148, 184, 0), "azul": (224, 125, 3
 TEXTO_BGR = {"gol": (25, 25, 25), "latam": (25, 25, 25), "azul": (255, 255, 255),
              "outra": (255, 255, 255), "?": (25, 25, 25)}
 
+# Silhueta normalizada de avião visto de cima, nariz apontando para a direita (+x, direção do píer).
+_SILHUETA_AVIAO = np.array([
+    (0.50, 0.00), (0.42, 0.055), (0.14, 0.06),
+    (-0.08, 0.48), (-0.16, 0.48), (-0.04, 0.06),
+    (-0.34, 0.045), (-0.46, 0.19), (-0.50, 0.19), (-0.44, 0.03),
+    (-0.50, 0.00),
+    (-0.44, -0.03), (-0.50, -0.19), (-0.46, -0.19), (-0.34, -0.045),
+    (-0.04, -0.06), (-0.16, -0.48), (-0.08, -0.48),
+    (0.14, -0.06), (0.42, -0.055),
+], dtype=np.float64)
+
 
 def _texto(img, texto, centro, escala=0.5, cor=(255, 255, 255), contorno=(0, 0, 0)):
     (w, h), _ = cv2.getTextSize(texto, cv2.FONT_HERSHEY_SIMPLEX, escala, 1)
@@ -36,51 +44,62 @@ def _texto(img, texto, centro, escala=0.5, cor=(255, 255, 255), contorno=(0, 0, 
     cv2.putText(img, texto, org, cv2.FONT_HERSHEY_SIMPLEX, escala, cor, 1, cv2.LINE_AA)
 
 
+def _desenhar_aviao(img, poligono, cor_bgr):
+    """Desenha uma silhueta de avião centralizada no polígono da vaga, apontando para o píer (+x)."""
+    xmin, ymin = poligono.min(axis=0)
+    xmax, ymax = poligono.max(axis=0)
+    cx, cy = poligono.mean(axis=0)
+    escala = min((xmax - xmin) * 0.72, (ymax - ymin) * 0.80)
+    if escala < 12:
+        return
+    pts = np.round(_SILHUETA_AVIAO * escala + np.array([cx, cy])).astype(np.int32)
+    cv2.fillPoly(img, [pts], cor_bgr, cv2.LINE_AA)
+    cv2.polylines(img, [pts], True, (25, 25, 25), 1, cv2.LINE_AA)
+
+
 class VistaCima:
-    """Vista de cima a partir do print de satélite e da homografia câmera -> print."""
+    """Vista de cima sintética a partir do print de satélite e dos polígonos das vagas."""
 
     def __init__(self, caminho=CAMINHO_VISTA, altura=None):
         cfg = json.loads(Path(caminho).read_text(encoding="utf-8"))
         self.satelite = ler_imagem(RAIZ / cfg["satelite"])
-        self.H = np.array(cfg["H"], dtype=np.float64) if cfg.get("H") else None
         self.vagas = {v["id"]: np.array(v["pontos"], dtype=np.float64) for v in cfg["vagas"]}
         h = self.satelite.shape[0]
         self.escala = (altura / h) if altura else 1.0
+        if self.escala != 1.0:
+            self.base = cv2.resize(self.satelite, None, fx=self.escala, fy=self.escala,
+                                   interpolation=cv2.INTER_AREA if self.escala < 1.0 else cv2.INTER_LINEAR)
+        else:
+            self.base = self.satelite.copy()
+        self.polis = {v: np.round(p * self.escala).astype(np.int32) for v, p in self.vagas.items()}
 
     @staticmethod
     def disponivel():
         return CAMINHO_VISTA.exists()
 
-    def projetar_camera(self, quadro, cfg_video=None, dx=0.0, dy=0.0):
-        """Chão da câmera na vista de cima. Os overlays da live ficam de fora."""
-        valido = np.full(quadro.shape[:2], 255, np.uint8)
-        if cfg_video is not None:
-            valido[~regioes.mascara_valida(cfg_video, quadro.shape)] = 0
-        bgra = np.dstack([quadro, valido])
-        h, w = self.satelite.shape[:2]
-        proj, dentro = transformar_imagem(bgra, transladar(self.H, dx, dy), w, h)
-        return proj[..., :3], dentro & (proj[..., 3] > 127)
-
-    def desenhar(self, estados, quadro=None, cfg_video=None, dx=0.0, dy=0.0, alpha_camera=0.5):
+    def desenhar(self, estados):
         """estados: {vaga: companhia ('' se vazia)}."""
-        img = self.satelite.copy()
-        if quadro is not None and self.H is not None:
-            proj, mascara = self.projetar_camera(quadro, cfg_video, dx, dy)
-            img[mascara] = (alpha_camera * proj[mascara] + (1 - alpha_camera) * img[mascara]).astype(np.uint8)
-        if self.escala != 1.0:
-            img = cv2.resize(img, None, fx=self.escala, fy=self.escala, interpolation=cv2.INTER_LINEAR)
+        img = self.base.copy()
 
+        # Camada translúcida: escurece vagas vazias (evita confusão com aviões estáticos do satélite)
+        # e tinge vagas ocupadas com a cor da companhia.
         camada = img.copy()
-        polis = {v: np.round(p * self.escala).astype(np.int32) for v, p in self.vagas.items()}
-        for v, p in polis.items():
-            if estados.get(v):
-                cv2.fillPoly(camada, [p], CORES_BGR.get(estados[v], CORES_BGR["?"]), cv2.LINE_AA)
-        img = cv2.addWeighted(camada, 0.65, img, 0.35, 0)
-        for v, p in polis.items():
+        for v, p in self.polis.items():
             cia = estados.get(v, "")
-            cv2.polylines(img, [p], True, CORES_BGR.get(cia, CORES_BGR["?"]) if cia else (255, 255, 255),
-                          2, cv2.LINE_AA)
-            _texto(img, f"{v} {cia.upper()}" if cia else v, p.mean(axis=0), 0.45)
+            cor = CORES_BGR.get(cia, CORES_BGR["?"]) if cia else (35, 35, 35)
+            cv2.fillPoly(camada, [p], cor, cv2.LINE_AA)
+        img = cv2.addWeighted(camada, 0.45, img, 0.55, 0)
+
+        for v, p in self.polis.items():
+            cia = estados.get(v, "")
+            if cia:
+                cor = CORES_BGR.get(cia, CORES_BGR["?"])
+                cv2.polylines(img, [p], True, cor, 2, cv2.LINE_AA)
+                _desenhar_aviao(img, p, cor)
+                _texto(img, f"{v} {cia.upper()}", p.mean(axis=0), 0.44)
+            else:
+                cv2.polylines(img, [p], True, (210, 210, 210), 1, cv2.LINE_AA)
+                _texto(img, v, p.mean(axis=0), 0.42, (220, 220, 220))
         return img
 
 

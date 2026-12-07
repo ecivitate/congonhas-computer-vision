@@ -150,7 +150,7 @@ def main():
             caudas = observador.observar(quadro)
             painel_cam = desenhar_camera(quadro, observador.cfg, agora, caudas)
             if vista is not None:
-                painel_cima = vista.desenhar(agora, quadro, observador.cfg, observador.dx, observador.dy)
+                painel_cima = vista.desenhar(agora)
             else:
                 painel_cima = vista_esquematica(agora, obs["ids"], 420, ALTURA_PAINEL)
             topo = np.hstack([painel_cam, painel_cima])

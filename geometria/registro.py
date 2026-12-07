@@ -3,7 +3,7 @@ Registro entre vídeos por correlação de fase (implementada com a FFT do NumPy
 
 Por que precisamos disso: a câmera não ficou sempre no mesmo lugar. O vídeo
 video1BQ (de fevereiro) está deslocado uns 70 pixels na vertical em relação
-aos vídeos de julho e agosto. As vagas e a homografia são marcadas uma vez só,
+aos vídeos de julho e agosto. As vagas são marcadas uma vez só,
 no quadro de referência, e transferidas para cada vídeo somando o
 deslocamento estimado aqui.
 

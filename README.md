@@ -19,8 +19,8 @@ caminhos lado a lado:
 - **Base (deep learning, complementar):** uma CNN pequena treinada do zero e um
   YOLO26s com ajuste fino, que classificam as caudas a partir das caixas anotadas.
 - **Parte clássica (principal):** cor HSV, retroprojeção de histograma, morfologia,
-  componentes conexos, correlação de fase, k vizinhos mais próximos, filtros no
-  tempo e homografia, todos implementados com NumPy e conferidos contra o OpenCV.
+  componentes conexos, correlação de fase, k vizinhos mais próximos e filtros no
+  tempo, todos implementados com NumPy e conferidos contra o OpenCV.
 
 ## Sumário
 
@@ -34,7 +34,7 @@ caminhos lado a lado:
 8. [Companhia pela cor: HSV + k-NN](#8-companhia-pela-cor-hsv--k-nn)
 9. [Eventos de chegada e saída](#9-eventos-de-chegada-e-saída)
 10. [Gabarito e avaliação dos eventos](#10-gabarito-e-avaliação-dos-eventos)
-11. [Vista de cima (homografia)](#11-vista-de-cima-homografia)
+11. [Vista de cima sintética](#11-vista-de-cima-sintética)
 12. [Vídeo da apresentação (`app.py`)](#12-vídeo-da-apresentação-apppy)
 13. [Relatório de um vídeo novo (`descrever_video.py`)](#13-relatório-de-um-vídeo-novo-descrever_videopy)
 14. [Resultados](#14-resultados)
@@ -61,7 +61,6 @@ flowchart TD
     E --> C
     E --> APP[Vídeo com vista de cima]
     E --> REL[Relatório de horas<br/>por vaga e companhia]
-    H[Homografia<br/>câmera → satélite] --> APP
 ```
 
 Todos os comandos são rodados **na raiz do repositório**, no formato
@@ -153,7 +152,7 @@ da live (lidas pelo OCR) são:
 ├── historico/          scripts antigos e imagens de depuração do OCR
 │
 ├── cv/                 biblioteca clássica: filtros, morfologia, componentes conexos, vídeo
-├── geometria/          registro entre vídeos, homografia, vista de cima
+├── geometria/          registro entre vídeos e vista de cima sintética
 ├── vagas/              regiões, anotação, detector, âncoras, eventos, overlays, relatório
 ├── classificacao/      companhia por histograma HSV + k-NN
 ├── app.py              vídeo da apresentação
@@ -514,23 +513,7 @@ Todos os pares certos ficaram com até 90 s de diferença, então qualquer toler
 
 ---
 
-## 11. Vista de cima (homografia)
-
-**Estado:** o código está pronto; falta marcar os pontos no print de satélite
-(Google Earth) com a ferramenta abaixo.
-
-### `geometria/homografia.py`
-
-- `estimar_homografia`: **DLT normalizado** (Hartley). Os pontos de cada imagem são
-  centralizados e escalados; cada par dá duas equações nos 9 elementos de H; a solução é
-  o vetor singular do menor valor singular (SVD).
-- `erros_de_reprojecao` e `validacao_cruzada`: erro de cada par, com todos os pares ou
-  deixando cada um de fora (acha par marcado errado).
-- `transformar_imagem`: warp por mapeamento inverso com interpolação bilinear.
-- `transladar`: ajusta H para um vídeo deslocado em relação à referência.
-
-A homografia vale para pontos **no chão**. A cauda de um avião, a uns 10 m de altura,
-cai em outro lugar.
+## 11. Vista de cima sintética
 
 ### `geometria/marcar_vista.py`
 
@@ -539,23 +522,17 @@ python -m geometria.marcar_vista --satelite "caminho\do\print.png"   # primeira 
 python -m geometria.marcar_vista                                       # continua
 ```
 
-- **Modo 1 (pares):** clique um ponto no chão na câmera e o mesmo ponto no print.
-  Bons pontos: cantos de faixas amarelas, pontas de linhas pintadas, canto do píer rente
-  ao chão. De 6 a 12 pares espalhados. A partir de 4 pares aparece onde cada ponto da
-  câmera cai no print e o erro de cada par.
-- **Modo 2 (vagas):** contorne no print a área de cada vaga, de V1 a V8.
-- Teclas: `1`/`2` modo, `z` desfaz, `x` apaga o que está embaixo do mouse, `w` mostra a
-  câmera projetada na vista de cima, `s` salva, `h` ajuda, `q` sai. Se a janela não couber
-  na tela, use `--altura 500`.
+- Contorne no print de satélite a área de cada vaga, de V1 a V8.
+- Teclas: clique direito ou Enter fecha o polígono, `z` desfaz, `x` apaga a vaga embaixo do
+  mouse, `s` salva, `h` ajuda, `q` sai. Se a janela não couber na tela, use `--altura 500`.
 
-**Saída:** `config/satelite.png` (cópia do print) e `config/vista_cima.json` (pares, H,
-erro médio e polígonos das vagas).
+**Saída:** `config/satelite.png` (cópia do print) e `config/vista_cima.json` (polígonos das vagas).
 
 ### `geometria/vista_cima.py`
 
-Desenha a vista de cima: o print com cada vaga pintada pela cor da companhia que a ocupa
-e, por baixo, o chão da câmera projetado pela homografia. Sem `config/vista_cima.json`,
-desenha uma vista esquemática com as vagas lado a lado.
+Desenha a vista de cima sintética: o print de satélite com cada vaga ocupada pintada pela cor
+da companhia e marcada com uma silhueta de avião orientada para o píer. Sem
+`config/vista_cima.json`, desenha uma vista esquemática com as vagas lado a lado.
 
 ---
 
@@ -727,8 +704,8 @@ Em média, ficam de 5,4 a 6,1 aviões parados ao mesmo tempo. A V8 aparece ocupa
 - **Noite.** A detecção piora, e não há gabarito de eventos à noite. Exemplo: no video1BQ,
   às 19:38, o sistema viu por 6 min uma "cauda AZUL" na V1 que era só o asfalto escuro.
 - **Gabarito pequeno.** São 2 trechos de 2 h, ambos de dia: 25 chegadas e 25 saídas.
-- **Uma câmera, muito inclinada.** A homografia só vale para o chão; a vista de cima não
-  mostra a posição real das caudas, só pinta as vagas.
+- **Uma câmera, muito inclinada.** A vista de cima é sintética (pinta as vagas no mapa de satélite
+  com silhuetas de avião), sem reconstrução 3D da posição exata das aeronaves.
 - **Vídeo novo.** Precisa ser da mesma câmera, em 1280×720, e só o banner conhecido é
   reconhecido como overlay (seção 9.4).
 - **Tempo de processamento.** Cerca de 0,2 s por amostra em CPU (~13 min por vídeo de 12 h).
@@ -741,7 +718,6 @@ Em média, ficam de 5,4 a 6,1 aviões parados ao mesmo tempo. A V8 aparece ocupa
 python -m tests.test_filtros       # filtros e morfologia contra o OpenCV
 python -m tests.test_componentes   # componentes conexos contra o OpenCV
 python -m tests.test_registro      # correlação de fase: sintético e vídeos reais
-python -m tests.test_homografia    # DLT e warp contra o OpenCV
 python -m tests.test_eventos       # mediana, histerese, eventos e casamento (sintético)
 python -m tests.test_overlays      # NCC do banner e amostras encobertas (sintético)
 python -m tests.test_relatorio     # horas do relatório e hora do relógio por OCR (sintético)
@@ -791,7 +767,7 @@ Equipe: Eduardo e Matheus Felipe.
 |---|---|
 | Dataset, anotações das caudas, OCR do relógio, CNN e YOLO (seção 5) | Eduardo |
 | Vagas, ocupação, gabarito, eventos e relatório de vídeo novo (seções 7, 9, 10 e 13) | Matheus Felipe |
-| Classificação por cor, homografia, vista de cima e vídeo (seções 8, 11 e 12) | a definir |
+| Classificação por cor, vista de cima sintética e vídeo (seções 8, 11 e 12) | a definir |
 
 **Uso de IA.** O código das pastas `cv/`, `geometria/`, `vagas/`, `classificacao/` e
 `tests/`, o `app.py`, o `descrever_video.py` e este README foram escritos com a ajuda do assistente Claude

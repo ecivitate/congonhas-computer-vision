@@ -1,1 +1,1 @@
-"""Geometria: registro entre vídeos e homografia câmera -> vista de cima."""
+"""Geometria: registro entre vídeos e vista de cima sintética das vagas."""
